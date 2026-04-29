@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>TRAPPIST-1e Editori</title>
+    <style>
+        :root {
+            --bg: #05070a;
+            --accent: #22d3ee;
+            --glass: rgba(15, 23, 42, 0.9);
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #000;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Vasen puoli: Syöttökentät */
+        #editor {
+            width: 40%;
+            background: #111;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 2px solid var(--accent);
+        }
+
+        /* Oikea puoli: Esikatselu */
+        #preview {
+            width: 60%;
+            background: var(--bg);
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+        }
+
+        .input-group { margin-bottom: 20px; }
+        label { display: block; color: var(--accent); margin-bottom: 5px; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; }
+        input, textarea {
+            width: 100%;
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        textarea { height: 80px; resize: vertical; }
+
+        /* Valmiin sivun tyylit esikatselussa */
+        .page-h1 { font-size: 3rem; color: var(--accent); text-align: center; margin-bottom: 40px; }
+        .page-section { background: var(--glass); padding: 25px; border-radius: 15px; margin-bottom: 30px; border: 1px solid rgba(34, 211, 238, 0.2); }
+        .page-h2 { color: #ef4444; margin-top: 0; text-transform: uppercase; }
+
+        button {
+            background: var(--accent);
+            color: black;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        #code-output {
+            display: none;
+            position: fixed;
+            top: 10%; left: 10%; width: 80%; height: 80%;
+            background: #000; border: 2px solid var(--accent);
+            z-index: 100; padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="editor">
+    <h2>Muokkaa sisältöä</h2>
+    
+    <div class="input-group">
+        <label>Sivun pääotsikko</label>
+        <input type="text" id="in-title" value="TRAPPIST-1e" oninput="update()">
+    </div>
+
+    <div class="input-group">
+        <label>1. Nimen alkuperä</label>
+        <textarea id="in-name" oninput="update()">Kirjoita tähän, mistä nimi tulee...</textarea>
+    </div>
+
+    <div class="input-group">
+        <label>2. Etäisyydet (Aurinko ja Maa)</label>
+        <textarea id="in-dist" oninput="update()">Kirjoita tähän etäisyystiedot...</textarea>
+    </div>
+
+    <div class="input-group">
+        <label>3. Koko ja Massa</label>
+        <textarea id="in-size" oninput="update()">Kirjoita tähän halkaisija ja massa...</textarea>
+    </div>
+
+    <div class="input-group">
+        <label>4. Olosuhteet ja Elämä</label>
+        <textarea id="in-life" oninput="update()">Voisiko siellä olla elämää? Kirjoita tähän...</textarea>
+    </div>
+
+    <div class="input-group">
+        <label>5. Erikoispiirteet</label>
+        <textarea id="in-extra" oninput="update()">Esimerkiksi kuut ja vuorovesilukitus...</textarea>
+    </div>
+
+    <button onclick="generateCode()">HAE KOKO KOODI</button>
+</div>
+
+<div id="preview">
+    <h1 class="page-h1" id="out-title"></h1>
+    
+    <div class="page-section">
+        <h2 class="page-h2">Nimen alkuperä</h2>
+        <div id="out-name"></div>
+    </div>
+
+    <div class="page-section">
+        <h2 class="page-h2">Etäisyydet</h2>
+        <div id="out-dist"></div>
+    </div>
+
+    <div class="page-section">
+        <h2 class="page-h2">Koko ja Massa</h2>
+        <div id="out-size"></div>
+    </div>
+
+    <div class="page-section">
+        <h2 class="page-h2">Elinkelpoisuus</h2>
+        <div id="out-life"></div>
+    </div>
+
+    <div class="page-section">
+        <h2 class="page-h2">Erikoispiirteet</h2>
+        <div id="out-extra"></div>
+    </div>
+</div>
+
+<div id="code-output">
+    <h3 style="color:var(--accent)">Valmis HTML-koodi:</h3>
+    <p>Kopioi tämä koodi ja tallenna se .html tiedostona.</p>
+    <textarea id="final-code" style="height: 70%;"></textarea>
+    <button onclick="document.getElementById('code-output').style.display='none'">SULJE</button>
+</div>
+
+<script>
+function update() {
+    document.getElementById('out-title').innerText = document.getElementById('in-title').value;
+    document.getElementById('out-name').innerText = document.getElementById('in-name').value;
+    document.getElementById('out-dist').innerText = document.getElementById('in-dist').value;
+    document.getElementById('out-size').innerText = document.getElementById('in-size').value;
+    document.getElementById('out-life').innerText = document.getElementById('in-life').value;
+    document.getElementById('out-extra').innerText = document.getElementById('in-extra').value;
+}
+
+function generateCode() {
+    const title = document.getElementById('in-title').value;
+    const name = document.getElementById('in-name').value;
+    const dist = document.getElementById('in-dist').value;
+    const size = document.getElementById('in-size').value;
+    const life = document.getElementById('in-life').value;
+    const extra = document.getElementById('in-extra').value;
+
+    const fullCode = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <style>
+        body { background: #05070a; color: white; font-family: sans-serif; padding: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #22d3ee; text-align: center; font-size: 3rem; }
+        .box { background: rgba(15,23,42,0.9); padding: 25px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #22d3ee; }
+        h2 { color: #ef4444; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>${title}</h1>
+        <div class="box"><h2>Nimen alkuperä</h2><p>${name}</p></div>
+        <div class="box"><h2>Etäisyydet</h2><p>${dist}</p></div>
+        <div class="box"><h2>Koko ja Massa</h2><p>${size}</p></div>
+        <div class="box"><h2>Elinkelpoisuus</h2><p>${life}</p></div>
+        <div class="box"><h2>Erikoispiirteet</h2><p>${extra}</p></div>
+    </div>
+</body>
+</html>`;
+
+    document.getElementById('final-code').value = fullCode;
+    document.getElementById('code-output').style.display = 'block';
+}
+
+// Alusta esikatselu
+update();
+</script>
+
+</body>
+</html>
